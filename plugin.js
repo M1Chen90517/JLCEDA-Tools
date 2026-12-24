@@ -36,5 +36,5 @@ async function display(ai) {
   } catch { message = '无法检查，请确认已打开 PCB，且 BOM 模板包含位号、数量和封装。' }
   return eda.sys_Dialog.showInformationMessage(message.replace(/[<>]/g,c=>c==='<'?'＜':'＞'),'M1 BOM','关闭')
 }
-return {activate(){},check:()=>display(false),review:()=>display(true),
+return {design:()=>displayDesign(false),designAI:()=>displayDesign(true),collectDesign,activate(){},check:()=>display(false),review:()=>display(true),
   inspect:()=>analyze(false),testReview:()=>analyze(true)}

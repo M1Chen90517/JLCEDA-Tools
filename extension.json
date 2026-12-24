@@ -1,9 +1,9 @@
 {
   "name": "m1-bom-review",
   "uuid": "95e826730f1f474983ad92eb8abf27ed",
-  "displayName": "M1 BOM 检查台",
-  "description": "本地检查 PCB 物料清单，按需调用 Codex 复核统计数据",
-  "version": "0.3.1",
+  "displayName": "M1 设计审查",
+  "description": "检查原理图、引脚网络、PCB 布局与物料清单，按需调用 Codex 复核统计数据",
+  "version": "0.4.0",
   "publisher": "M1Chen90517",
   "engines": {"eda": ">=4.1.140"},
   "categories": "Other",
@@ -12,8 +12,10 @@
   "dependentExtensions": {},
   "headerMenus": {"pcb": [{
     "id": "m1BomTools",
-    "title": "M1 BOM",
+    "title": "M1 设计审查",
     "menuItems": [
+      {"id":"designLocal","title":"原理图 / 连接 / 布局（本地）","registerFn":"design"},
+      {"id":"designAI","title":"AI 设计审查（发送统计）","registerFn":"designAI"},
       {"id":"m1Local","title":"检查当前 BOM（本地）","registerFn":"check"},
       {"id":"m1AI","title":"AI 复核（发送匿名统计）","registerFn":"review"}
     ]

@@ -10,7 +10,7 @@ const api = {pcb_ManufactureData:{getBomFile:async()=>new Blob([csv])},
     return new Response('建议核对重复位号')
   }}}
 const core = fs.readFileSync('bom.js','utf8').split('if (typeof module')[0]
-const plugin = vm.runInNewContext('(function(){'+core+fs.readFileSync('plugin.js','utf8')+'})()', {eda:api})
+const plugin = vm.runInNewContext('(function(){'+core+fs.readFileSync('audit.js','utf8')+fs.readFileSync('plugin.js','utf8')+'})()', {eda:api})
 async function test() {
   assert.equal((await plugin.inspect()).report.issues.length,3)
   assert.equal(payload,undefined)
@@ -34,6 +34,8 @@ async function test() {
     const header = {'X-M1-Review':'1'}
     assert.equal(await send(payload),403)
     assert.equal(await send('SECRET1',header),400)
+    assert.equal(await send(payload.replace('BOM','PCB'),header),400)
+    assert.equal(await send(payload.replace('[2','[02'),header),400)
     assert.equal(await send(payload,header),200)
     assert.equal(await send(payload,header),429)
   } finally {server.close()}
