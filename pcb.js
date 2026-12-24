@@ -20,7 +20,7 @@ function invoke(args) {
 }
 
 function run(id, call = invoke) {
-  const sessions = call(['session','list']).filter(s => s.status === 'ready')
+  const sessions = call(['session','list']).filter(s => ['ready','alive'].includes(s.status))
   if (!id) return sessions.length
     ? sessions.map(s => 'node pcb.js ' + s.sessionId).join('\n')
     : '没有就绪会话。请先在嘉立创 EDA 专业版打开 PCB。'

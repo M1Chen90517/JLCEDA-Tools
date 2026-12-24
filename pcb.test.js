@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict')
 const {run, readBOM} = require('./pcb')
-const sessions = [{status:'ready',sessionId:7},{status:'closed',sessionId:9}]
+const sessions = [{status:'alive',sessionId:7},{status:'closed',sessionId:9}]
 const csv = 'Designator,Quantity,Footprint\nR1,1,0603\nR1,1,0603'
 const call = args => args[0] === 'session' ? sessions : csv
 assert.equal(run(undefined,call),'node pcb.js 7')

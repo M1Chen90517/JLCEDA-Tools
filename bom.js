@@ -1,6 +1,7 @@
 /** Parse comma-separated BOM records, including quoted newlines. */
 function parseCSV(input) {
   const rows = []
+  const separator = input.split(/\r?\n/, 1)[0].includes('\t') ? '\t' : ','
   let row = [], field = '', quoted = false, closed = false
   const data = input.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n') + '\n'
   for (let i = 0; i < data.length; i++) {
@@ -9,7 +10,7 @@ function parseCSV(input) {
       if (c !== '"') field += c
       else if (data[i + 1] === '"') { field += '"'; i++ }
       else { quoted = false; closed = true }
-    } else if (c === ',' || c === '\n') {
+    } else if (c === separator || c === '\n') {
       row.push(field.trim())
       field = ''
       closed = false

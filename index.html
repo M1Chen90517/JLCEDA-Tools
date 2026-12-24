@@ -11,22 +11,37 @@ textarea{display:block;width:100%;box-sizing:border-box;padding:16px;background:
 button,label{display:inline-block;cursor:pointer;padding:10px 16px;border:0;background:#dceee9;color:#105851;border-radius:8px;font:inherit;margin:4px}
 button:first-of-type{background:#00695e;color:white}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;border-left:4px solid #edaa42;padding-left:16px}
+#stats{display:flex;gap:10px;margin:22px 0}
+#stats div{flex:1;background:#edf4f2;padding:12px;border-radius:12px;font-size:14px}
+#stats strong{display:block;font:600 28px system-ui;color:#00695e}
+#stats div:last-child strong{color:#a6560b}
+select,summary{padding:8px;cursor:pointer;font:inherit;color:#105851}
+details{margin:12px 0;background:#f6f9f8;padding:8px}
 </style>
 <header>JLCEDA-TOOLS / 01</header>
 <h1>BOM 检查台</h1>
-<p>导入 UTF-8 CSV，或粘贴含位号、数量、封装的逗号分隔文本。数据仅在本机处理。</p>
+<p>导入 UTF-8 CSV / TSV，或粘贴含位号、数量、封装的逗号或制表符分隔文本。数据仅在本机处理。</p>
 <section>
-<label>打开 CSV<input hidden type="file" accept=".csv" id="file"></label>
+<label>打开 CSV<input hidden type="file" accept=".csv,.tsv" id="file"></label>
 <button id="demo">载入示例</button>
 <textarea id="source" rows="8" aria-label="BOM 内容" placeholder="位号,数量,封装"></textarea>
 <button id="run">检查物料</button><button id="save" disabled>下载报告 ↓</button>
+<div id="panel" hidden>
+<div id="stats"></div>
+<select id="filter" aria-label="按记录筛选"></select>
+<details><summary>准备 AI 复核摘要</summary>
+仅生成文本，请检查位号等内容后自行复制到 AI 对话中。不会自动发送。
+<textarea id="prompt" aria-label="AI 复核摘要" readonly rows="8"></textarea>
+</details>
+</div>
 <pre id="result" aria-live="polite">等待检查</pre>
 </section>
-<script src="bom.js"></script>
+<script src="bom.js"></script><script src="panel.js"></script>
 <script>
 const $ = id => document.getElementById(id)
 const source = $('source'), result = $('result'), save = $('save')
-function reset(){ save.disabled = true; result.textContent = '等待检查' }
+let fullReport = ''
+function reset(){ document.getElementById("panel").hidden = true; document.getElementById("prompt").value = ''; save.disabled = true; result.textContent = '等待检查' }
 source.oninput = reset
 $('file').onchange = async e => {
   const file = e.target.files[0]
@@ -45,12 +60,14 @@ $('run').onclick = () => {
   try {
     const {records,unique,issues} = inspectBOM(source.value)
     result.textContent = [records+' 条记录 · '+unique+' 个不同位号 · '+issues.length+' 项提示',...issues].join('\n')
+    fullReport = result.textContent
+    renderPanel({records,unique,issues})
     save.disabled = false
   } catch(e) { result.textContent = e.message }
 }
 save.onclick = () => {
   const a = document.createElement('a')
-  a.href = URL.createObjectURL(new Blob([result.textContent],{type:'text/plain;charset=utf-8'}))
+  a.href = URL.createObjectURL(new Blob([fullReport],{type:'text/plain;charset=utf-8'}))
   a.download = 'bom-report.txt'
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),1000)
