@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOM 检查台 · JLCEDA-Tools</title>
+<style>
+body{background:#edf4f2;color:#102f32;font:16px/1.65 system-ui;margin:7vh auto;width:min(92%,860px)}
+header{font:bold 14px monospace;color:#07695f;letter-spacing:2px}
+section{background:white;padding:4%;border-radius:16px;box-shadow:0 10px 40px #1735330c}
+textarea{display:block;width:100%;box-sizing:border-box;padding:16px;background:#112d32;color:#cef5df;border:0;border-radius:10px;font:15px/1.7 monospace;margin:18px 0}
+button,label{display:inline-block;cursor:pointer;padding:10px 16px;border:0;background:#dceee9;color:#105851;border-radius:8px;font:inherit;margin:4px}
+button:first-of-type{background:#00695e;color:white}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;border-left:4px solid #edaa42;padding-left:16px}
+</style>
+<header>JLCEDA-TOOLS / 01</header>
+<h1>BOM 检查台</h1>
+<p>导入 UTF-8 CSV，或粘贴含位号、数量、封装的逗号分隔文本。数据仅在本机处理。</p>
+<section>
+<label>打开 CSV<input hidden type="file" accept=".csv" id="file"></label>
+<button id="demo">载入示例</button>
+<textarea id="source" rows="8" aria-label="BOM 内容" placeholder="位号,数量,封装"></textarea>
+<button id="run">检查物料</button><button id="save" disabled>下载报告 ↓</button>
+<pre id="result" aria-live="polite">等待检查</pre>
+</section>
+<script src="bom.js"></script>
+<script>
+const $ = id => document.getElementById(id)
+const source = $('source'), result = $('result'), save = $('save')
+function reset(){ save.disabled = true; result.textContent = '等待检查' }
+source.oninput = reset
+$('file').onchange = async e => {
+  const file = e.target.files[0]
+  if (!file) return
+  reset()
+  try { source.value = await file.text(); reset() }
+  catch { result.textContent = '读取失败，请重新选择文件' }
+  e.target.value = ''
+}
+$('demo').onclick = () => {
+  source.value = '位号,数量,封装\n"R1,R2",2,0603\nR2,1,0603\nC1,2,'
+  reset()
+}
+$('run').onclick = () => {
+  reset()
+  try {
+    const {records,unique,issues} = inspectBOM(source.value)
+    result.textContent = [records+' 条记录 · '+unique+' 个不同位号 · '+issues.length+' 项提示',...issues].join('\n')
+    save.disabled = false
+  } catch(e) { result.textContent = e.message }
+}
+save.onclick = () => {
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([result.textContent],{type:'text/plain;charset=utf-8'}))
+  a.download = 'bom-report.txt'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+</script>
+</html>
